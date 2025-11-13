@@ -1,0 +1,9 @@
+.bloop
+.bsp
+.git
+.metals
+dist
+target
+metals.sbt
+.vscode
+node_modules

@@ -1,0 +1,15 @@
+{
+  "tasks": {
+    "tw": "tailwindcss -i ./app/src/main/html/styles-source.css -o ./app/src/main/html/styles-generated.css",
+    "dev": "vite dev ./app/src/main/html/",
+    "build": "vite build ./app/src/main/html/ --emptyOutDir --outDir ../../../dist"
+  },
+  "imports": {
+    "@deno/vite-plugin": "npm:@deno/vite-plugin@^1.0.5",
+    "@logto/browser": "npm:@logto/browser@^3.0.9",
+    "@tailwindcss/cli": "npm:@tailwindcss/cli@^4.1.16",
+    "@tailwindcss/vite": "npm:@tailwindcss/vite@^4.1.16",
+    "tailwindcss": "npm:tailwindcss@^4.1.16"
+  },
+  "nodeModulesDir": "auto"
+}

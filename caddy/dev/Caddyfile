@@ -1,0 +1,13 @@
+localhost:80 {
+    encode
+
+    handle /api/* {
+        rewrite * /{uri}
+        reverse_proxy api:9045
+    }
+
+    handle {
+        reverse_proxy app:8000
+    }
+
+}

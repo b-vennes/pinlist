@@ -1,0 +1,21 @@
+services:
+  app:
+    image: bvennes/pinlist-app:$APP_VERSION
+  api:
+    image: bvennes/pinlist-api:$API_VERSION
+    environment:
+      PINLIST_DB: "//db/"
+      PINLIST_PORT: 9045
+      PINLIST_HOST: "0.0.0.0"
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: $POSTGRES_PW
+  proxy:
+    image: caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "2019:2019"
+    volumes:
+      - $CADDY_CONF:/etc/caddy
