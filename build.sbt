@@ -52,10 +52,13 @@ lazy val api = project
     Docker / dockerRepository := Some("bvennes"),
     Docker / packageName := "pinlist-api",
     Docker / dockerExposedPorts := Seq(8010),
+    dockerBuildOptions ++= Seq("--builder", "cloud-bvennes-primary"),
     dockerBaseImage := "eclipse-temurin:25-ubi10-minimal",
     libraryDependencies ++= Seq(
       Decline.org %% Decline.name % Decline.version,
       CatsEffect.org %% CatsEffect.name % CatsEffect.version,
+      Flyway.org % Flyway.Core.name % Flyway.version,
+      Flyway.org % Flyway.Postgresql.name % Flyway.version,
       FS2.Data.org %% FS2.Data.CSV.name % FS2.Data.version,
       Http4s.org %% Http4s.Server.name % Http4s.version,
       Http4s.org %% Http4s.DSL.name % Http4s.version,

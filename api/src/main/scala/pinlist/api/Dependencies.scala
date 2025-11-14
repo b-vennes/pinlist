@@ -2,10 +2,11 @@ package pinlist.api
 
 import cats.effect.IO
 import cats.effect.std.Queue
-import doobie.*
-import doobie.implicits.*
+import doobie.Transactor
 import pinlist.api.effects.*
 import pinlist.api.messages.*
+import pinlist.domain.models.*
+import org.flywaydb.core.Flyway
 
 final case class Dependencies(
     logging: Logging,
@@ -16,6 +17,16 @@ final case class Dependencies(
 )
 
 object Dependencies:
+  val initializeCheck = Query(
+    User("initialize-test"),
+    ListName("initialize-test"),
+    Set(),
+    Set(),
+    Set(),
+    Set(),
+    Set()
+  )
+
   def make(database: String): IO[Dependencies] = for
     logging = Logging.Slf4jLogging()
     log <- logging.get()
@@ -26,23 +37,24 @@ object Dependencies:
       "postgres",
       None
     )
-    tableStorage <- TableStorage.UsingDoobie.make(
+    flyway <- IO.blocking:
+      Flyway
+        .configure()
+        .dataSource(s"jdbc:postgresql:$database", "postgres", "postgres")
+        .load()
+    tableStorage <- TableStorage.UsingDoobie.initialize(
       postgres,
+      flyway,
       100,
       TableStorage.UsingDoobie.Dependencies(logging)
     )
-    _ <- log.info("Testing database with basic query.")
-    idCount <- sql"SELECT COUNT(*) FROM tables"
-      .query[Int]
-      .stream
-      .compile
-      .count
-      .transact(postgres)
     tablesRetrieval = TablesRetrieval.UsingDoobie(
       postgres,
       TablesRetrieval.UsingDoobie.Dependencies(logging)
     )
-    _ <- log.info(s"Database looks good! Found $idCount IDs!")
+    _ <- log.info("Testing database with basic query.")
+    values <- tablesRetrieval.query(initializeCheck).compile.count
+    _ <- log.info(s"Database looks good! Found $values in check query!")
     queue <- Queue.unbounded[IO, AddTable]
     messageIn = TablesMessageBusInput.InMemoryInput(
       queue

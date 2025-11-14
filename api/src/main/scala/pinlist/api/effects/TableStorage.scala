@@ -1,10 +1,10 @@
 package pinlist.api.effects
 
 import cats.effect.IO
-import cats.implicits.*
 import doobie.implicits.*
 import pinlist.api.db.*
 import pinlist.domain.models.*
+import org.flywaydb.core.Flyway
 
 trait TableStorage:
   def persist(
@@ -80,23 +80,18 @@ object TableStorage:
   object UsingDoobie:
     final case class Dependencies(logging: Logging)
 
-    def tableToValue(user: User, listName: ListName, table: Table) = ???
-
-    def make(
+    def initialize(
         transactor: doobie.Transactor[IO],
+        flyway: Flyway,
         batchSize: Int,
         deps: Dependencies
     ): IO[TableStorage] = for
-      tables <- sql"SELECT tablename FROM pg_catalog.pg_tables"
-        .query[String]
-        .to[List]
-        .transact(transactor)
-      _ <-
-        if tables.exists: t =>
-            t === "tables"
-        then IO.unit
-        else
-          sql"CREATE TABLE tables (username VARCHAR, listname VARCHAR, name VARCHAR, version VARCHAR, manufacturer VARCHAR, year VARCHAR, notes VARCHAR)".update.run
-            .transact(transactor)
+      log <- deps.logging.get()
+      _ <- IO
+        .blocking:
+          flyway.migrate()
+        .onError: error =>
+          val message = error.getMessage
+          log.error(s"Failed to migrate DB: $message")
       storage = UsingDoobie(transactor, batchSize, deps)
     yield storage

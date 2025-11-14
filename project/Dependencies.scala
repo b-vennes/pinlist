@@ -30,6 +30,19 @@ object Dependencies {
     }
   }
 
+  object Flyway {
+    val org = "org.flywaydb"
+    val version = "11.17.0"
+
+    object Core {
+      val name = "flyway-core"
+    }
+
+    object Postgresql {
+      val name = "flyway-database-postgresql"
+    }
+  }
+
   object FS2 {
     object Data {
       val org = "org.gnieh"

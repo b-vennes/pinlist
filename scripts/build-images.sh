@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 
-docker build -t bvennes/pinlist-app -f ./app/Dockerfile .
+bash ./scripts/build-app.sh
 sbt "api / Docker / publishLocal"

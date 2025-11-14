@@ -1,23 +1,26 @@
-FROM ubuntu
+FROM sbtscala/scala-sbt:eclipse-temurin-25.0.1_8_1.11.7_3.7.4 AS build-stage-1
 
-RUN apt-get update -y &&\
-    apt-get install curl zip unzip -y &&\
-    curl -s "https://get.sdkman.io?ci=true" | bash &&\
-    curl -fsSL https://deno.land/install.sh | bash -s -- -y
+WORKDIR /build
 
-SHELL ["/bin/bash", "-c"]
-
-RUN source "/root/.sdkman/bin/sdkman-init.sh" &&\
-    sdk install java &&\
-    sdk install sbt
-
-WORKDIR /app
 COPY . .
 
-RUN source "/root/.sdkman/bin/sdkman-init.sh" &&\
-    source "/root/.deno/env" &&\
-    sbt "app / clean;app / compile;app / fastOptJS" &&\
-    deno task tw &&\
-    deno task build
+RUN <<EOF
+sbt "app / clean; app / compile; app / fastOptJS"
+EOF
 
-ENTRYPOINT ["/root/.deno/bin/deno", "run", "-A", "jsr:@std/http/file-server", "./app/dist"]
+FROM denoland/deno:alpine-2.5.6 AS build-stage-2
+
+WORKDIR /build
+
+COPY --from=build-stage-1 /build /build
+
+RUN <<EOF
+deno task tw
+deno task build
+EOF
+
+FROM denoland/deno:alpine-2.5.6 AS deploy
+
+COPY --from=build-stage-2 /build/app/dist /dist
+
+ENTRYPOINT ["deno", "run", "-A", "jsr:@std/http/file-server", "/dist"]

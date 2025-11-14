@@ -84,14 +84,23 @@ object Endpoints:
         log.error(s"Failed to parse multipart body: $error")
     username <- multipartField(requestBody, "user")
     listname <- multipartField(requestBody, "list")
+    _ <- log.debug(s"Received the upload request from '$username' for list '$listname'.")
     tablesStream = multipartFieldStream(requestBody, "tables")
       .through(decodeUsingHeaders[Table]())
     _ <- log.debug("Starting upload handling...")
-    _ <- deps.messageIn.produce(
-      tablesStream.map(table => AddTable(username, listname, table))
+    produceResult <- deps.messageIn
+      .produce(
+        tablesStream.map(table => AddTable(username, listname, table))
+      )
+      .attempt
+    result <- produceResult.fold(
+      error => persistError(
+        error.getMessage(),
+        PersistErrorDependencies(deps.logging)
+      ),
+      _ => Ok()
     )
-    ok <- Ok()
-  yield ok
+  yield result
 
   final case class QueryDependencies(
       logging: Logging,
