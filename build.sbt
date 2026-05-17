@@ -78,6 +78,7 @@ lazy val api = project
 lazy val app = project
   .in(file("app"))
   .enablePlugins(ScalaJSPlugin)
+  .enablePlugins(ScalablyTypedConverterPlugin)
   .settings(
     name := "pinlist-app",
     libraryDependencies ++= Seq(

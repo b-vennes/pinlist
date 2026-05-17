@@ -82,16 +82,23 @@ object PinlistApp extends TyrianIOApp[Msg, Model]:
         model.copy(page = 0),
         Cmd.emit(Msg.Search)
       )
+    case Msg.SignInRequested =>
+      (
+        model,
+        Nav.loadUrl("")
+      )
 
   def view(model: Model): Html[Msg] = {
     div(Classes("m-2", "flex flex-col gap-2"))(
       div(
         Classes(
           "border border-indigo-900 border-l-4 border-b-4",
-          "rounded-lg"
+          "rounded-lg",
+          "flex flex-row justify-between"
         )
       )(
-        p(Classes("m-2 text-2xl"))("Query me!")
+        p(Classes("m-2 text-2xl"))("Query me!"),
+        FunButton.enabled("Sign In", Msg.SignInRequested)
       ),
       div(`class` := "grid grid-cols-3 gap-4")(
         div(

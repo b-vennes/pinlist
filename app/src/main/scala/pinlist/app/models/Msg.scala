@@ -14,3 +14,4 @@ enum Msg:
   case PreviousPage
   case UpdatePageSize(size: Int)
   case SearchError(error: String)
+  case SignInRequested
